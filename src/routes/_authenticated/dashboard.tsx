@@ -104,6 +104,25 @@ function Dashboard() {
     },
   });
 
+  const filtered = useMemo(() => {
+    const list = emailsQ.data ?? [];
+
+    // 1. Filter by PC context (PC2 has "PC2" tag, PC1 does not)
+    const pcFiltered = list.filter((e) => {
+      const isPc2 = Array.isArray(e.tags) && e.tags.includes("PC2");
+      return activePc === "PC2" ? isPc2 : !isPc2;
+    });
+
+    // 2. Filter by search query
+    if (!query.trim()) return pcFiltered;
+    const q = query.toLowerCase();
+    return pcFiltered.filter((e) =>
+      e.subject.toLowerCase().includes(q) ||
+      (e.recipient ?? "").toLowerCase().includes(q) ||
+      (e.cards ?? []).some((c) => c.title.toLowerCase().includes(q))
+    );
+  }, [emailsQ.data, query, activePc]);
+
   const activeId = selectedId ?? filtered[0]?.id ?? null;
 
   const cardsQ = useQuery({
@@ -116,24 +135,7 @@ function Dashboard() {
     },
   });
 
-  const filtered = useMemo(() => {
-    const list = emailsQ.data ?? [];
-    
-    // 1. Filter by PC context (PC2 has "PC2" tag, PC1 does not)
-    const pcFiltered = list.filter(e => {
-       const isPc2 = Array.isArray(e.tags) && e.tags.includes("PC2");
-       return activePc === "PC2" ? isPc2 : !isPc2;
-    });
 
-    // 2. Filter by search query
-    if (!query.trim()) return pcFiltered;
-    const q = query.toLowerCase();
-    return pcFiltered.filter((e) =>
-      e.subject.toLowerCase().includes(q) ||
-      (e.recipient ?? "").toLowerCase().includes(q) ||
-      (e.cards ?? []).some(c => c.title.toLowerCase().includes(q))
-    );
-  }, [emailsQ.data, query, activePc]);
 
   const selected = filtered.find((e) => e.id === activeId) ?? filtered[0];
 
