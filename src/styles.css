@@ -639,3 +639,155 @@
 @keyframes modalIn {
     to { transform: scale(1); }
 }
+
+/* ============================================================
+   MIDNIGHT VIOLET — unified app theme (overrides earlier tokens)
+   Palette: #0B0B12 / #15131F / #8B5CF6 / #E9E7F5
+   Type: JetBrains Mono (headings) + Work Sans (body)
+   ============================================================ */
+:root {
+    --radius: 0.875rem;
+
+    --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "JetBrains Mono", ui-monospace, monospace;
+
+    --background: oklch(0.13 0.018 285);
+    --foreground: oklch(0.94 0.012 290);
+    --card: oklch(0.17 0.024 288);
+    --card-foreground: oklch(0.94 0.012 290);
+    --popover: oklch(0.16 0.024 288);
+    --popover-foreground: oklch(0.94 0.012 290);
+
+    --primary: oklch(0.65 0.20 295);
+    --primary-foreground: oklch(0.98 0.005 290);
+    --primary-glow: oklch(0.76 0.15 300);
+
+    --secondary: oklch(0.22 0.028 288);
+    --secondary-foreground: oklch(0.94 0.012 290);
+    --muted: oklch(0.21 0.024 288);
+    --muted-foreground: oklch(0.68 0.02 290);
+    --accent-foreground: oklch(0.98 0.005 290);
+    --destructive: oklch(0.62 0.22 22);
+    --destructive-foreground: oklch(0.98 0.005 290);
+
+    --border: oklch(1 0 0 / 9%);
+    --input: oklch(1 0 0 / 12%);
+    --ring: oklch(0.65 0.20 295);
+
+    --sidebar: oklch(0.15 0.022 288);
+    --sidebar-foreground: oklch(0.94 0.012 290);
+    --sidebar-primary: oklch(0.65 0.20 295);
+    --sidebar-primary-foreground: oklch(0.98 0.005 290);
+    --sidebar-accent: oklch(0.21 0.024 288);
+    --sidebar-accent-foreground: oklch(0.94 0.012 290);
+    --sidebar-border: oklch(1 0 0 / 9%);
+    --sidebar-ring: oklch(0.65 0.20 295);
+
+    --gradient-primary: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6);
+    --shadow-elegant: 0 20px 45px -22px rgba(139, 92, 246, 0.55);
+
+    --bg-base: #0b0b12;
+    --glass-bg: rgba(21, 19, 31, 0.55);
+    --glass-border: rgba(233, 231, 245, 0.09);
+    --text-primary: #e9e7f5;
+    --text-secondary: rgba(233, 231, 245, 0.58);
+}
+
+body {
+    font-family: var(--font-sans);
+    letter-spacing: -0.005em;
+}
+
+h1, h2, h3, .font-display, .apple-glass-theme h1, .apple-glass-theme h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+}
+
+/* ---- Command dashboard chrome ---- */
+.cmd-topbar {
+    background: rgba(11, 11, 18, 0.72);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.cmd-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.cmd-stat {
+    background: linear-gradient(150deg, rgba(233,231,245,0.055), rgba(233,231,245,0.015));
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    min-width: 0;
+}
+
+.cmd-stat-value {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text-primary);
+}
+
+.cmd-stat-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+/* Uniform, perfectly aligned link/card grid */
+.cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px;
+    align-items: stretch;
+}
+
+.cmd-tile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    height: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    text-decoration: none;
+    background: rgba(233, 231, 245, 0.035);
+    border: 1px solid var(--glass-border);
+    transition: transform 180ms cubic-bezier(0.4,0,0.2,1), border-color 180ms, background 180ms, box-shadow 180ms;
+}
+
+.cmd-tile:hover {
+    transform: translateY(-3px);
+    background: rgba(139, 92, 246, 0.10);
+    border-color: rgba(139, 92, 246, 0.35);
+    box-shadow: 0 14px 30px -14px rgba(139, 92, 246, 0.6);
+}
+
+.cmd-tile-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(233, 231, 245, 0.92);
+    overflow: hidden;
+}
+
+.cmd-tile-label {
+    min-width: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
