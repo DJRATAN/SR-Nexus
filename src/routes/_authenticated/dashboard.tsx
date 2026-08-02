@@ -104,23 +104,13 @@ function Dashboard() {
     },
   });
 
-  const cardsQ = useQuery({
-    queryKey: ["cards", selectedId],
-    enabled: !!selectedId,
-    queryFn: async (): Promise<CardRow[]> => {
-      const { data, error } = await supabase.from("cards").select("*").eq("email_id", selectedId!).order("sort_order");
-      if (error) throw error;
-      return (data as unknown as CardRow[]);
-    },
-  });
-
   const filtered = useMemo(() => {
     const list = emailsQ.data ?? [];
-    
+
     // 1. Filter by PC context (PC2 has "PC2" tag, PC1 does not)
-    const pcFiltered = list.filter(e => {
-       const isPc2 = Array.isArray(e.tags) && e.tags.includes("PC2");
-       return activePc === "PC2" ? isPc2 : !isPc2;
+    const pcFiltered = list.filter((e) => {
+      const isPc2 = Array.isArray(e.tags) && e.tags.includes("PC2");
+      return activePc === "PC2" ? isPc2 : !isPc2;
     });
 
     // 2. Filter by search query
@@ -129,11 +119,25 @@ function Dashboard() {
     return pcFiltered.filter((e) =>
       e.subject.toLowerCase().includes(q) ||
       (e.recipient ?? "").toLowerCase().includes(q) ||
-      (e.cards ?? []).some(c => c.title.toLowerCase().includes(q))
+      (e.cards ?? []).some((c) => c.title.toLowerCase().includes(q))
     );
   }, [emailsQ.data, query, activePc]);
 
-  const selected = filtered.find((e) => e.id === selectedId) ?? filtered[0];
+  const activeId = selectedId ?? filtered[0]?.id ?? null;
+
+  const cardsQ = useQuery({
+    queryKey: ["cards", activeId],
+    enabled: !!activeId,
+    queryFn: async (): Promise<CardRow[]> => {
+      const { data, error } = await supabase.from("cards").select("*").eq("email_id", activeId!).order("sort_order");
+      if (error) throw error;
+      return (data as unknown as CardRow[]);
+    },
+  });
+
+
+
+  const selected = filtered.find((e) => e.id === activeId) ?? filtered[0];
 
   const displayedCards = useMemo(() => {
     const list = cardsQ.data ?? [];
@@ -194,7 +198,7 @@ function Dashboard() {
                <li style={{ color: 'rgba(255,255,255,0.4)', textAlign: 'center', padding: '20px' }}>No matches</li>
             ) : (
               filtered.map((e) => {
-                const active = selectedId === e.id;
+                const active = activeId === e.id;
                 return (
                   <li 
                     key={e.id}
@@ -245,18 +249,41 @@ function Dashboard() {
               </div>
             ) : (
               <>
-                <div style={{ display: 'inline-block', background: 'linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02))', border: '1px solid rgba(255,255,255,0.1)', padding: '6px 16px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 600, color: 'white', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-                  {selected.subject}
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+                  <div className="min-w-0">
+                    <div className="mb-2 inline-block rounded-lg border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
+                      {selected.subject}
+                    </div>
+                    <h2 className="font-display truncate text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Projects</h2>
+                    {selected.recipient && <p className="mt-1 truncate text-sm text-white/55">{selected.recipient}</p>}
+                    {selected.url && (
+                      <a
+                        href={selected.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-1 inline-block truncate text-sm text-[var(--accent-glow)] underline underline-offset-4"
+                      >
+                        {selected.url}
+                      </a>
+                    )}
+                  </div>
                 </div>
-                
-                <h2 style={{ fontSize: '2.5rem', fontWeight: 700, color: 'white', letterSpacing: '-0.02em', marginBottom: '8px', textShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>Projects</h2>
-                
-                {selected.recipient && <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '1.1rem', marginBottom: '8px' }}>{selected.recipient}</p>}
-                {selected.url && (
-                   <a href={selected.url} target="_blank" rel="noreferrer" style={{ color: 'var(--accent-glow)', textDecoration: 'none', borderBottom: '1px solid var(--accent-glow)', display: 'inline-block', marginBottom: '32px', transition: 'opacity 0.2s' }} onMouseEnter={(e)=>e.currentTarget.style.opacity='0.8'} onMouseLeave={(e)=>e.currentTarget.style.opacity='1'}>
-                     {selected.url}
-                   </a>
-                )}
+
+                <div className="cmd-strip my-6">
+                  <div className="cmd-stat">
+                    <div className="cmd-stat-value">{displayedCards.length}</div>
+                    <div className="cmd-stat-label">Projects</div>
+                  </div>
+                  <div className="cmd-stat">
+                    <div className="cmd-stat-value">{displayedCards.reduce((n, c) => n + (c.links?.length ?? 0), 0)}</div>
+                    <div className="cmd-stat-label">Links</div>
+                  </div>
+                  <div className="cmd-stat">
+                    <div className="cmd-stat-value">{filtered.length}</div>
+                    <div className="cmd-stat-label">Accounts ({activePc})</div>
+                  </div>
+                </div>
+
 
                 {cardsQ.isLoading ? (
                   <div style={{ color: 'rgba(255,255,255,0.4)' }}>Loading cards...</div>
