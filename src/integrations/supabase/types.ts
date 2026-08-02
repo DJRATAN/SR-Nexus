@@ -58,6 +58,30 @@ export type Database = {
           },
         ]
       }
+      categories: {
+        Row: {
+          created_at: string | null
+          custom_icon: string | null
+          icon: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string | null
+          custom_icon?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string | null
+          custom_icon?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       emails: {
         Row: {
           created_at: string
@@ -69,6 +93,7 @@ export type Database = {
           subject: string
           tags: string[]
           updated_at: string
+          url: string | null
         }
         Insert: {
           created_at?: string
@@ -80,6 +105,7 @@ export type Database = {
           subject: string
           tags?: string[]
           updated_at?: string
+          url?: string | null
         }
         Update: {
           created_at?: string
@@ -91,8 +117,47 @@ export type Database = {
           subject?: string
           tags?: string[]
           updated_at?: string
+          url?: string | null
         }
         Relationships: []
+      }
+      links: {
+        Row: {
+          category_id: string | null
+          created_at: string | null
+          custom_icon: string | null
+          icon: string | null
+          id: string
+          title: string
+          url: string
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string | null
+          custom_icon?: string | null
+          icon?: string | null
+          id?: string
+          title: string
+          url: string
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string | null
+          custom_icon?: string | null
+          icon?: string | null
+          id?: string
+          title?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "links_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
