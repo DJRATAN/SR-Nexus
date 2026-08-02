@@ -104,11 +104,13 @@ function Dashboard() {
     },
   });
 
+  const activeId = selectedId ?? filtered[0]?.id ?? null;
+
   const cardsQ = useQuery({
-    queryKey: ["cards", selectedId],
-    enabled: !!selectedId,
+    queryKey: ["cards", activeId],
+    enabled: !!activeId,
     queryFn: async (): Promise<CardRow[]> => {
-      const { data, error } = await supabase.from("cards").select("*").eq("email_id", selectedId!).order("sort_order");
+      const { data, error } = await supabase.from("cards").select("*").eq("email_id", activeId!).order("sort_order");
       if (error) throw error;
       return (data as unknown as CardRow[]);
     },
@@ -133,7 +135,7 @@ function Dashboard() {
     );
   }, [emailsQ.data, query, activePc]);
 
-  const selected = filtered.find((e) => e.id === selectedId) ?? filtered[0];
+  const selected = filtered.find((e) => e.id === activeId) ?? filtered[0];
 
   const displayedCards = useMemo(() => {
     const list = cardsQ.data ?? [];
@@ -194,7 +196,7 @@ function Dashboard() {
                <li style={{ color: 'rgba(255,255,255,0.4)', textAlign: 'center', padding: '20px' }}>No matches</li>
             ) : (
               filtered.map((e) => {
-                const active = selectedId === e.id;
+                const active = activeId === e.id;
                 return (
                   <li 
                     key={e.id}
