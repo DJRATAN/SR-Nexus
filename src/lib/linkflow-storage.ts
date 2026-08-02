@@ -32,10 +32,10 @@ export async function getLinks(): Promise<Link[]> {
     id: item.id,
     title: item.title,
     url: item.url,
-    categoryId: item.category_id,
-    icon: item.icon,
+    categoryId: item.category_id ?? '',
+    icon: item.icon ?? '',
     customIcon: item.custom_icon,
-    createdAt: new Date(item.created_at).getTime()
+    createdAt: new Date(item.created_at ?? Date.now()).getTime()
   }));
 }
 
@@ -53,7 +53,7 @@ export async function getCategories(): Promise<Category[]> {
   return (data || []).map(item => ({
     id: item.id,
     name: item.name,
-    icon: item.icon,
+    icon: item.icon ?? '',
     customIcon: item.custom_icon
   }));
 }
@@ -80,10 +80,10 @@ export async function addLink(link: Omit<Link, 'id' | 'createdAt'>): Promise<Lin
     id: data.id,
     title: data.title,
     url: data.url,
-    categoryId: data.category_id,
-    icon: data.icon,
+    categoryId: data.category_id ?? '',
+    icon: data.icon ?? '',
     customIcon: data.custom_icon,
-    createdAt: new Date(data.created_at).getTime()
+    createdAt: new Date(data.created_at ?? Date.now()).getTime()
   };
 }
 
@@ -106,7 +106,7 @@ export async function addCategory(category: Omit<Category, 'id'>): Promise<Categ
   return {
     id: data.id,
     name: data.name,
-    icon: data.icon,
+    icon: data.icon ?? '',
     customIcon: data.custom_icon
   };
 }
