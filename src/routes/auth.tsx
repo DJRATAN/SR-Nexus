@@ -11,20 +11,42 @@ import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    next: typeof s.next === "string" ? s.next : undefined,
+  }),
   head: () => ({ meta: [{ title: "Sign in — Ryze" }, { name: "robots", content: "noindex" }] }),
   component: AuthPage,
 });
 
+/** Only allow same-origin relative paths as a post-login redirect target. */
+function safeNext(next: string | undefined): string | null {
+  if (!next) return null;
+  if (!next.startsWith("/") || next.startsWith("//")) return null;
+  return next;
+}
+
 function AuthPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
   const { user, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const redirectTarget = safeNext(next);
+
+  const goNext = () => {
+    if (redirectTarget) {
+      window.location.href = redirectTarget;
+      return;
+    }
+    navigate({ to: "/dashboard", replace: true });
+  };
+
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/dashboard", replace: true });
-  }, [user, loading, navigate]);
+    if (!loading && user) goNext();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, loading]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +55,7 @@ function AuthPage() {
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success("Welcome back");
-    navigate({ to: "/dashboard", replace: true });
+    goNext();
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -42,24 +64,31 @@ function AuthPage() {
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: window.location.origin },
+      options: {
+        emailRedirectTo: redirectTarget
+          ? `${window.location.origin}${redirectTarget}`
+          : window.location.origin,
+      },
     });
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success("Account created — you're signed in");
-    navigate({ to: "/dashboard", replace: true });
+    goNext();
   };
 
   const handleGoogle = async () => {
     const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+      redirect_uri: redirectTarget
+        ? `${window.location.origin}${redirectTarget}`
+        : window.location.origin,
     });
     if (result.error) {
       const msg = result.error instanceof Error ? result.error.message : String(result.error);
       return toast.error(`Google sign-in failed: ${msg}`);
     }
-    if (!result.redirected) navigate({ to: "/dashboard", replace: true });
+    if (!result.redirected) goNext();
   };
+
 
 
   return (
