@@ -76,7 +76,7 @@ function Consent() {
           Connect {clientName} to your account
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          This lets {clientName} read and manage your Ryze links and email cards as you.
+          This lets {clientName} read and manage your SR Nexus links and email cards as you.
         </p>
         {error && (
           <p role="alert" className="mt-4 text-sm text-destructive">

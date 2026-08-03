@@ -10,10 +10,10 @@ const projectRef = import.meta.env['VITE_SUPABASE_PROJECT_ID'] ?? "project-ref-u
 
 export default defineMcp({
   name: "ryze",
-  title: "Ryze",
+  title: "SR Nexus",
   version: "0.1.0",
   instructions:
-    "Tools for Ryze, a link and email card workspace. Use list_categories and list_links to browse saved links, create_link/delete_link to manage them (admin only), and list_emails plus get_email_cards to read email entries and their cards.",
+    "Tools for SR Nexus, a link and email card workspace. Use list_categories and list_links to browse saved links, create_link/delete_link to manage them (admin only), and list_emails plus get_email_cards to read email entries and their cards.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
