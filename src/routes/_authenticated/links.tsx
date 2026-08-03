@@ -92,6 +92,8 @@ function LinksDashboard() {
           </Link>
         </header>
 
+        <RandomQuote />
+
         {/* Stats strip */}
         <div className="cmd-strip mb-6">
           <div className="cmd-stat">
