@@ -214,9 +214,6 @@ function LinksDashboard() {
           </div>
         )}
 
-        <div className="mt-8">
-          <RandomQuote />
-        </div>
       </div>
     </div>
   );
