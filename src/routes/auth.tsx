@@ -54,9 +54,13 @@ function AuthPage() {
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
     });
-    if (result.error) toast.error("Google sign-in failed");
-    if (!result.error && !result.redirected) navigate({ to: "/dashboard", replace: true });
+    if (result.error) {
+      const msg = result.error instanceof Error ? result.error.message : String(result.error);
+      return toast.error(`Google sign-in failed: ${msg}`);
+    }
+    if (!result.redirected) navigate({ to: "/dashboard", replace: true });
   };
+
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
