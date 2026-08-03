@@ -92,6 +92,8 @@ function LinksDashboard() {
           </Link>
         </header>
 
+        <RandomQuote />
+
         {/* Stats strip */}
         <div className="cmd-strip mb-6">
           <div className="cmd-stat">
@@ -212,9 +214,6 @@ function LinksDashboard() {
           </div>
         )}
 
-        <div className="mt-8">
-          <RandomQuote />
-        </div>
       </div>
     </div>
   );
