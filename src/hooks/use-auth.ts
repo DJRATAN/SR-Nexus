@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { isAdminRole } from "@/lib/auth-roles";
 
 export interface AuthState {
   user: User | null;
@@ -16,36 +17,65 @@ export function useAuth(): AuthState {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    // 1. Get initial session
-    supabase.auth.getSession().then(({ data }) => {
-      const currentUser = data.session?.user ?? null;
+    let active = true;
+    let authChanged = false;
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      authChanged = true;
+      setSession(nextSession);
+      setUser(nextSession?.user ?? null);
+      setLoading(false);
+    });
+
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active || authChanged) return;
       setSession(data.session);
-      setUser(currentUser);
-      
-      if (currentUser) {
-        setIsAdmin(true); // Forced bypass
-      } else {
-        setIsAdmin(false);
-      }
+      setUser(data.session?.user ?? null);
+      setLoading(false);
+    }).catch((error: unknown) => {
+      if (!active || authChanged) return;
+      console.error("Error loading the sign-in session:", error);
+      setSession(null);
+      setUser(null);
+      setIsAdmin(false);
       setLoading(false);
     });
 
-    // 2. Listen for changes
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
-      const currentUser = s?.user ?? null;
-      setSession(s);
-      setUser(currentUser);
-      
-      if (currentUser) {
-        setIsAdmin(true); // Forced bypass
-      } else {
-        setIsAdmin(false);
-      }
-      setLoading(false);
-    });
-
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const userId = user?.id;
+    setIsAdmin(false);
+
+    if (!userId) return () => { active = false; };
+
+    void supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error("Error checking the signed-in user's role:", error);
+          setIsAdmin(false);
+          return;
+        }
+        setIsAdmin(isAdminRole(data?.role));
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.error("Error checking the signed-in user's role:", error);
+        setIsAdmin(false);
+      });
+
+    return () => { active = false; };
+  }, [user?.id]);
 
   return { user, session, loading, isAdmin };
 }

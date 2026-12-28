@@ -9,7 +9,7 @@ import getEmailCards from "./tools/get-email-cards";
 const projectRef = import.meta.env['VITE_SUPABASE_PROJECT_ID'] ?? "project-ref-unset";
 
 export default defineMcp({
-  name: "ryze",
+  name: "sr-nexus",
   title: "SR Nexus",
   version: "0.1.0",
   instructions:

@@ -46,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ background: "var(--gradient-primary)" }}>
               <Mail className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="font-display truncate text-[15px] font-bold tracking-tight text-foreground hidden sm:inline-block">RYZE</span>
+            <span className="font-display truncate text-[15px] font-bold tracking-tight text-foreground hidden sm:inline-block">SR Nexus</span>
           </Link>
 
           {/* Inline PC Toggle */}
