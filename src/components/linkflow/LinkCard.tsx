@@ -32,7 +32,7 @@ export function LinkCard({ link }: LinkCardProps) {
             onError={() => setFailed(true)}
           />
         ) : (
-          <DynamicIcon name={link.icon || "globe"} className="h-4 w-4 text-[#15131f]" />
+          <DynamicIcon name={link.icon || "globe"} className="h-4 w-4 text-brand-navy" />
         )}
       </div>
       <span className="cmd-tile-label">{link.title}</span>

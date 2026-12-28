@@ -70,9 +70,19 @@ function Consent() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-lg">
-        <h1 className="font-heading text-xl font-bold text-foreground">
+    <main className="flex min-h-screen items-center justify-center bg-surface p-6">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-white p-8 shadow-[var(--shadow-card)]">
+        <div className="mb-5 flex items-center gap-2.5">
+          <img
+            src="/SR_Nexus_navbar_logo.svg"
+            alt="SR Nexus"
+            className="h-10 w-auto shrink-0 object-contain"
+          />
+          <span className="font-display text-lg font-extrabold tracking-tight text-brand-navy">
+            SR <span className="text-brand-blue">Nexus</span>
+          </span>
+        </div>
+        <h1 className="font-heading text-xl font-bold text-brand-navy">
           Connect {clientName} to your account
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">

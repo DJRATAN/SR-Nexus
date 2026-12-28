@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Shield, LogOut, Mail, User } from "lucide-react";
+import { Home, User, LayoutDashboard, LayoutGrid, Shield, FolderCog, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -16,11 +16,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { usePc } from "@/contexts/PcContext";
+type NavItem = {
+  to: "/" | "/profile" | "/dashboard" | "/links" | "/admin" | "/links-admin";
+  label: string;
+  icon: typeof Home;
+  tone?: "blue" | "orange";
+};
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, isAdmin } = useAuth();
-  const { activePc, setActivePc } = usePc();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -32,75 +36,69 @@ export function AppShell({ children }: { children: ReactNode }) {
     navigate({ to: "/auth", replace: true });
   };
 
-  const isDashboard = pathname.startsWith("/dashboard");
-  const isLinks = pathname.startsWith("/links");
+  const navItems: NavItem[] = [
+    { to: "/", label: "Home", icon: Home, tone: "blue" },
+    { to: "/profile", label: "Profile", icon: User, tone: "blue" },
+    { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, tone: "blue" },
+    { to: "/links", label: "Links", icon: LayoutGrid, tone: "blue" },
+    ...(isAdmin
+      ? ([
+          { to: "/admin", label: "Admin", icon: Shield, tone: "orange" },
+          { to: "/links-admin", label: "Links Admin", icon: FolderCog, tone: "orange" },
+        ] satisfies NavItem[])
+      : []),
+  ];
 
-  // Determine Initials for Avatar
-  const initials = user?.email?.substring(0, 2).toUpperCase() || "US";
+  const initials = user?.email?.substring(0, 2).toUpperCase() || "SR";
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="cmd-topbar sticky top-0 z-50 grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-          <Link to="/dashboard" className="flex min-w-0 items-center gap-2.5">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ background: "var(--gradient-primary)" }}>
-              <Mail className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="font-display truncate text-[15px] font-bold tracking-tight text-foreground hidden sm:inline-block">SR Nexus</span>
-          </Link>
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="cmd-topbar sticky top-0 z-50 flex h-16 w-full shrink-0 items-center justify-between gap-2 px-3 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5">
+          <img
+            src="/SR_Nexus_navbar_logo.svg"
+            alt="SR Nexus"
+            className="h-10 w-auto shrink-0 object-contain"
+          />
+          <span className="font-display hidden truncate text-[16px] font-extrabold tracking-tight text-brand-navy md:inline-block">
+            SR <span className="text-brand-blue">Nexus</span>
+          </span>
+        </Link>
 
-          {/* Inline PC Toggle */}
-          {isDashboard && (
-            <div className="flex shrink-0 items-center gap-1 rounded-xl border border-border bg-secondary/40 p-1">
-              {(["PC1", "PC2"] as const).map((pc) => (
-                <button
-                  key={pc}
-                  onClick={() => setActivePc(pc)}
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <nav
+            aria-label="Main navigation"
+            className="flex items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-surface p-1 sm:gap-1"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {navItems.map(({ to, label, icon: Icon, tone }) => {
+              const active = pathname === to;
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  title={label}
                   className={cn(
-                    "font-display rounded-lg px-3 py-1.5 text-xs font-bold tracking-tight transition-all",
-                    activePc === pc ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                    "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-3 sm:text-sm",
+                    active
+                      ? tone === "orange"
+                        ? "bg-brand-orange text-white shadow-sm"
+                        : "bg-brand-blue text-white shadow-sm"
+                      : "text-secondary-text hover:bg-surface-hover hover:text-brand-navy",
                   )}
                 >
-                  {pc}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3">
-          <nav className="flex items-center gap-1 rounded-xl border border-border bg-secondary/40 p-1">
-            <Link
-              to="/dashboard"
-              className={cn("flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors", pathname === "/dashboard" ? "bg-primary/15 text-foreground" : "text-muted-foreground hover:text-foreground")}
-            >
-              <Mail className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline-block">Emails</span>
-            </Link>
-            <Link
-              to="/links"
-              className={cn("flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors", pathname === "/links" ? "bg-primary/15 text-foreground" : "text-muted-foreground hover:text-foreground")}
-            >
-              <LayoutGrid className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline-block">Links</span>
-            </Link>
-            {isAdmin && (
-              <Link
-                to={isLinks ? "/links-admin" : "/admin"}
-                className={cn("flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors", (pathname === "/admin" || pathname === "/links-admin") ? "bg-primary/15 text-foreground" : "text-muted-foreground hover:text-foreground")}
-              >
-                <Shield className="h-4 w-4 shrink-0" />
-                <span className="hidden sm:inline-block">Admin</span>
-              </Link>
-            )}
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="hidden lg:inline-block">{label}</span>
+                </Link>
+              );
+            })}
           </nav>
-
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                <Avatar className="h-8 w-8 border border-border">
-                  <AvatarFallback className="bg-primary/10 text-primary text-xs">
+              <Button variant="ghost" className="relative h-9 w-9 shrink-0 rounded-full p-0 hover:bg-surface-hover">
+                <Avatar className="h-9 w-9 border border-border">
+                  <AvatarFallback className="bg-brand-navy text-xs font-semibold text-white">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
@@ -109,14 +107,30 @@ export function AppShell({ children }: { children: ReactNode }) {
             <DropdownMenuContent className="w-56" align="end" forceMount>
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">{user?.email}</p>
-                  <p className="text-xs leading-none text-muted-foreground">
+                  <p className="truncate text-sm font-medium leading-none text-brand-navy">{user?.email}</p>
+                  <p className="text-xs leading-none text-secondary-text">
                     {isAdmin ? "Administrator" : "User"}
                   </p>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer">
+              <DropdownMenuItem asChild className="cursor-pointer">
+                <Link to="/profile">
+                  <User className="mr-2 h-4 w-4" />
+                  <span>Profile</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="cursor-pointer">
+                <Link to="/dashboard">
+                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  <span>Dashboard</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={handleSignOut}
+                className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
+              >
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Sign out</span>
               </DropdownMenuItem>
@@ -125,7 +139,35 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 relative overflow-hidden">{children}</main>
+      <main className="relative flex-1 overflow-x-hidden">{children}</main>
+
+      <footer className="w-full border-t border-white/10 bg-brand-navy text-white">
+        <div className="flex w-full flex-col items-center justify-between gap-4 px-4 py-5 sm:flex-row sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16">
+          <div className="flex items-center gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white p-1.5 shadow-sm">
+              <img
+                src="/SR_Nexus_navbar_logo.svg"
+                alt="SR Nexus"
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <div>
+              <p className="font-display text-sm font-bold tracking-tight text-white">SR Nexus</p>
+              <p className="text-xs text-white/60">Email metadata &amp; link command workspace</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-white/70">
+            <Link to="/" className="transition-colors hover:text-white">Home</Link>
+            <Link to="/profile" className="transition-colors hover:text-white">Profile</Link>
+            <Link to="/dashboard" className="transition-colors hover:text-white">Dashboard</Link>
+            <Link to="/links" className="transition-colors hover:text-white">Links</Link>
+            {isAdmin && (
+              <Link to="/admin" className="transition-colors hover:text-white">Admin</Link>
+            )}
+            <span className="sr-num text-white/50">© {new Date().getFullYear()} SR Nexus</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

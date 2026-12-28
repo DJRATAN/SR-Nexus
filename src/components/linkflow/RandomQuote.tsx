@@ -38,25 +38,24 @@ export function RandomQuote() {
   if (quotes.length === 0) return null;
 
   return (
-    <div className="apple-project-card p-6 md:p-10 mb-12 flex flex-col gap-6 items-center justify-center text-center relative overflow-hidden" style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px' }}>
-      <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-[var(--accent)]/5 to-transparent opacity-50 pointer-events-none" />
-      
-      <div className="w-12 h-12 flex items-center justify-center rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20 shadow-[0_0_20px_rgba(139,92,246,0.15)] mb-2 relative z-10">
-        <Quote size={24} className="opacity-90" />
+    <div className="sr-quote-card mb-6 flex w-full flex-col items-center justify-center gap-4 p-6 text-center md:p-9 lg:p-10">
+      <div className="relative z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-brand-orange/35 bg-brand-orange/15 text-brand-orange">
+        <Quote size={20} />
       </div>
-      
-      <div ref={quoteRef} className="max-w-3xl relative z-10 min-h-[80px] flex items-center justify-center">
-        <h2 className="text-xl md:text-3xl font-medium text-white/90 leading-relaxed tracking-tight italic">
-          "{quotes[quoteIndex]}"
+
+      <div ref={quoteRef} className="relative z-10 flex min-h-[60px] w-full max-w-5xl items-center justify-center px-2">
+        <h2 className="font-display text-lg font-semibold leading-relaxed tracking-tight text-white md:text-2xl">
+          &ldquo;{quotes[quoteIndex]}&rdquo;
         </h2>
       </div>
-      
-      <button 
+
+      <button
+        type="button"
         onClick={handleNext}
-        className="mt-2 relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-full bg-white/5 border border-white/10 text-white/80 text-sm font-medium hover:bg-white/10 hover:border-white/20 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0"
+        className="relative z-10 flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-xs font-semibold text-white transition-all hover:border-brand-blue hover:bg-brand-blue"
       >
         <span>Next Quote</span>
-        <ArrowRight size={16} />
+        <ArrowRight size={14} />
       </button>
     </div>
   );

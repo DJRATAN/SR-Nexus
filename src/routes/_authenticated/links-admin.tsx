@@ -14,7 +14,7 @@ import { useAuth } from "@/hooks/use-auth";
 const ICON_LIST = ['globe', 'share-2', 'code', 'briefcase', 'wrench', 'folder', 'layout', 'settings', 'plus', 'star', 'heart', 'image', 'mail', 'music', 'video', 'github', 'twitter', 'linkedin'];
 
 export const Route = createFileRoute("/_authenticated/links-admin")({
-  head: () => ({ meta: [{ title: "Linkflow Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Links Admin — SR Nexus" }, { name: "robots", content: "noindex" }] }),
   component: LinksAdminPage,
 });
 
@@ -71,7 +71,7 @@ function LinksAdminPage() {
     }
   };
 
-  if (loading) return <div className="p-8 text-white/50">Loading…</div>;
+  if (loading) return <div className="p-8 text-secondary-text">Loading…</div>;
   if (!isAdmin) return <Navigate to="/links" />;
   if (!isMounted) return null;
 
@@ -186,232 +186,298 @@ function LinksAdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white p-8 animate-in fade-in duration-700">
-      <div className="max-w-6xl mx-auto space-y-8">
-        <div className="flex justify-between items-center">
-          <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-100 to-slate-400 bg-clip-text text-transparent">
-            Manage Links & Categories
-          </h2>
+    <div className="apple-glass-theme w-full px-4 py-6 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16">
+      <div className="w-full space-y-6">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-brand-navy sm:text-3xl">
+              Manage Links &amp; Categories
+            </h1>
+            <p className="mt-1 text-sm text-secondary-text">
+              Organize quick-launch bookmarks, categories, and custom icons.
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <Card className="bg-white/5 border border-white/10 shadow-none text-slate-200 rounded-2xl overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-white/10 pb-4">
-              <CardTitle className="text-xl text-slate-100">{editingLinkId ? 'Edit Link' : 'Add New Link'}</CardTitle>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+          <Card className="overflow-hidden rounded-2xl border border-border bg-white text-foreground shadow-[var(--shadow-card)]">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border bg-surface/60 pb-4">
+              <CardTitle className="font-display text-lg font-bold text-brand-navy">
+                {editingLinkId ? "Edit Link" : "Add New Link"}
+              </CardTitle>
               {editingLinkId && (
-                <Button variant="ghost" size="sm" onClick={cancelEditLink} className="text-slate-400 hover:text-white">
-                  <X className="w-4 h-4 mr-1" /> Cancel
+                <Button variant="ghost" size="sm" onClick={cancelEditLink} className="text-secondary-text hover:text-brand-navy">
+                  <X className="mr-1 h-4 w-4" /> Cancel
                 </Button>
               )}
             </CardHeader>
             <CardContent className="pt-6">
               <form onSubmit={handleAddLink} className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="linkTitle" className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Title</Label>
-                  <Input 
-                    id="linkTitle" 
-                    placeholder="e.g. My Website" 
+                  <Label htmlFor="linkTitle" className="text-[11px] font-bold uppercase tracking-wider text-brand-navy">
+                    Title
+                  </Label>
+                  <Input
+                    id="linkTitle"
+                    placeholder="e.g. My Website"
                     value={linkTitle}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLinkTitle(e.target.value)}
-                    className="bg-black/50 border-white/10 text-white focus-visible:ring-indigo-500 rounded-xl"
-                    required 
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="linkUrl" className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">URL</Label>
-                  <Input 
-                    id="linkUrl" 
-                    type="url"
-                    placeholder="https://..." 
-                    value={linkUrl}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLinkUrl(e.target.value)}
-                    className="bg-black/50 border-white/10 text-white focus-visible:ring-indigo-500 rounded-xl"
-                    required 
+                    className="rounded-xl border-border bg-surface text-brand-navy focus-visible:ring-brand-blue"
+                    required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="linkCategory" className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Category</Label>
-                  <select 
+                  <Label htmlFor="linkUrl" className="text-[11px] font-bold uppercase tracking-wider text-brand-navy">
+                    URL
+                  </Label>
+                  <Input
+                    id="linkUrl"
+                    type="url"
+                    placeholder="https://..."
+                    value={linkUrl}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLinkUrl(e.target.value)}
+                    className="font-mono rounded-xl border-border bg-surface text-brand-navy focus-visible:ring-brand-blue"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="linkCategory" className="text-[11px] font-bold uppercase tracking-wider text-brand-navy">
+                    Category
+                  </Label>
+                  <select
                     id="linkCategory"
                     value={linkCategory}
                     onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setLinkCategory(e.target.value)}
-                    className="w-full flex h-10 rounded-xl bg-black/50 px-3 py-2 text-sm border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="flex h-10 w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-brand-navy focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
                     required
                   >
-                    {categories.map(cat => (
-                      <option key={cat.id} value={cat.id} className="bg-slate-800 text-white">
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
                         {cat.name}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                <div className="space-y-4">
-                  <Label className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Icon or Logo</Label>
+                <div className="space-y-3">
+                  <Label className="text-[11px] font-bold uppercase tracking-wider text-brand-navy">
+                    Icon or Logo
+                  </Label>
                   <div className="flex gap-4">
-                      <div className="flex-1 space-y-2">
-                          <div className="grid grid-cols-5 gap-1.5 p-2 bg-black/50 rounded-xl max-h-32 overflow-y-auto border border-white/10" style={{ scrollbarWidth: 'none' }}>
-                          {ICON_LIST.map(icon => (
-                              <div 
-                              key={icon}
-                              onClick={() => {setLinkIcon(icon); setLinkCustomIcon(undefined);}}
-                              className={cn(
-                                  "aspect-square flex items-center justify-center cursor-pointer rounded-md transition-all duration-200 hover:bg-white/10",
-                                  (linkIcon === icon && !linkCustomIcon) ? "bg-indigo-500 text-white shadow-lg shadow-indigo-500/30" : "text-slate-400"
-                              )}
-                              >
-                              <DynamicIcon name={icon} className="w-4 h-4" />
-                              </div>
-                          ))}
-                          </div>
-                      </div>
-                      <div className="w-px h-24 bg-white/5"></div>
-                      <div className="flex-1 flex flex-col gap-2">
-                          <input 
-                              type="file" 
-                              ref={linkFileRef} 
-                              className="hidden" 
-                              accept="image/*" 
-                              onChange={(e) => handleFileUpload(e, 'link')}
-                          />
-                          <button 
-                              type="button"
-                              onClick={() => linkFileRef.current?.click()}
-                              className="flex-1 bg-black/30 border-dashed border-2 border-white/10 hover:border-indigo-500/50 rounded-xl flex flex-col items-center justify-center gap-1 transition-all"
+                    <div className="flex-1 space-y-2">
+                      <div
+                        className="grid max-h-32 grid-cols-5 gap-1.5 overflow-y-auto rounded-xl border border-border bg-surface p-2"
+                        style={{ scrollbarWidth: "none" }}
+                      >
+                        {ICON_LIST.map((icon) => (
+                          <button
+                            type="button"
+                            key={icon}
+                            onClick={() => {
+                              setLinkIcon(icon);
+                              setLinkCustomIcon(undefined);
+                            }}
+                            className={cn(
+                              "flex aspect-square items-center justify-center rounded-lg transition-all",
+                              linkIcon === icon && !linkCustomIcon
+                                ? "bg-brand-blue text-white shadow-sm"
+                                : "text-secondary-text hover:bg-surface-hover hover:text-brand-navy",
+                            )}
                           >
-                              <Upload className="w-5 h-5 text-slate-400" />
-                              <span className="text-[9px] font-bold text-slate-400 uppercase">Upload</span>
+                            <DynamicIcon name={icon} className="h-4 w-4" />
                           </button>
-                          {linkCustomIcon && (
-                              <div className="flex items-center gap-2 px-2 py-1 bg-indigo-500/10 rounded-lg border border-indigo-500/20">
-                                  <img src={linkCustomIcon} className="w-4 h-4 object-contain rounded" />
-                                  <span className="text-[9px] text-indigo-300 font-bold">READY</span>
-                                  <button type="button" onClick={() => setLinkCustomIcon(editingLinkId ? null : undefined)}><X className="w-3 h-3 text-red-400" /></button>
-                              </div>
-                          )}
+                        ))}
                       </div>
+                    </div>
+                    <div className="h-24 w-px bg-border" />
+                    <div className="flex flex-1 flex-col gap-2">
+                      <input
+                        type="file"
+                        ref={linkFileRef}
+                        className="hidden"
+                        accept="image/*"
+                        onChange={(e) => handleFileUpload(e, "link")}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => linkFileRef.current?.click()}
+                        className="flex flex-1 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border bg-surface text-secondary-text transition-colors hover:border-brand-blue/50 hover:text-brand-blue"
+                      >
+                        <Upload className="h-5 w-5" />
+                        <span className="text-[10px] font-bold uppercase tracking-wider">Upload</span>
+                      </button>
+                      {linkCustomIcon && (
+                        <div className="flex items-center gap-2 rounded-lg border border-brand-orange/25 bg-brand-orange/10 px-2 py-1">
+                          <img src={linkCustomIcon} alt="" className="h-4 w-4 rounded object-contain" />
+                          <span className="text-[10px] font-bold text-brand-orange">READY</span>
+                          <button
+                            type="button"
+                            className="ml-auto"
+                            onClick={() => setLinkCustomIcon(editingLinkId ? null : undefined)}
+                          >
+                            <X className="h-3.5 w-3.5 text-destructive" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl h-11 border-none">
-                  {editingLinkId ? <Edit2 className="w-4 h-4 mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-                  {editingLinkId ? 'Update Link' : 'Add Link'}
+                <Button
+                  type="submit"
+                  className="h-11 w-full rounded-xl bg-brand-blue font-semibold text-white hover:bg-primary-hover"
+                >
+                  {editingLinkId ? <Edit2 className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
+                  {editingLinkId ? "Update Link" : "Add Link"}
                 </Button>
               </form>
             </CardContent>
           </Card>
 
-          <div className="space-y-8">
-            <Card className="bg-white/5 border border-white/10 shadow-none text-slate-200 rounded-2xl overflow-hidden">
-              <CardHeader className="flex flex-row items-center justify-between border-b border-white/10 pb-4">
-                <CardTitle className="text-xl text-slate-100">{editingCategoryId ? 'Edit Category' : 'New Category'}</CardTitle>
+          <div className="space-y-6">
+            <Card className="overflow-hidden rounded-2xl border border-border bg-white text-foreground shadow-[var(--shadow-card)]">
+              <CardHeader className="flex flex-row items-center justify-between border-b border-border bg-surface/60 pb-4">
+                <CardTitle className="font-display text-lg font-bold text-brand-navy">
+                  {editingCategoryId ? "Edit Category" : "New Category"}
+                </CardTitle>
                 {editingCategoryId && (
-                  <Button variant="ghost" size="sm" onClick={cancelEditCategory} className="text-slate-400 hover:text-white">
-                    <X className="w-4 h-4 mr-1" /> Cancel
+                  <Button variant="ghost" size="sm" onClick={cancelEditCategory} className="text-secondary-text hover:text-brand-navy">
+                    <X className="mr-1 h-4 w-4" /> Cancel
                   </Button>
                 )}
               </CardHeader>
               <CardContent className="pt-6">
                 <form onSubmit={handleAddCategory} className="space-y-5">
                   <div className="space-y-2">
-                    <Label htmlFor="categoryName" className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Category Name</Label>
-                    <Input 
-                      id="categoryName" 
-                      placeholder="e.g. Design Tools" 
+                    <Label htmlFor="categoryName" className="text-[11px] font-bold uppercase tracking-wider text-brand-navy">
+                      Category Name
+                    </Label>
+                    <Input
+                      id="categoryName"
+                      placeholder="e.g. Design Tools"
                       value={categoryName}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCategoryName(e.target.value)}
-                      className="bg-black/50 border-white/10 text-white focus-visible:ring-indigo-500 rounded-xl"
-                      required 
+                      className="rounded-xl border-border bg-surface text-brand-navy focus-visible:ring-brand-blue"
+                      required
                     />
                   </div>
 
-                  <div className="space-y-4">
-                    <Label className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Icon or Logo</Label>
+                  <div className="space-y-3">
+                    <Label className="text-[11px] font-bold uppercase tracking-wider text-brand-navy">
+                      Icon or Logo
+                    </Label>
                     <div className="flex gap-4">
-                        <div className="flex-1 space-y-2">
-                          <div className="grid grid-cols-5 gap-1.5 p-2 bg-black/50 rounded-xl max-h-32 overflow-y-auto border border-white/10" style={{ scrollbarWidth: 'none' }}>
-                              {ICON_LIST.map(icon => (
-                                  <div 
-                                  key={icon}
-                                  onClick={() => {setCategoryIcon(icon); setCategoryCustomIcon(undefined);}}
-                                  className={cn(
-                                      "aspect-square flex items-center justify-center cursor-pointer rounded-md transition-all duration-200 hover:bg-white/10",
-                                      (categoryIcon === icon && !categoryCustomIcon) ? "bg-indigo-500 text-white shadow-lg shadow-indigo-500/30" : "text-slate-400"
-                                  )}
-                                  >
-                                  <DynamicIcon name={icon} className="w-4 h-4" />
-                                  </div>
-                              ))}
-                          </div>
-                        </div>
-                        <div className="w-px h-24 bg-white/5"></div>
-                        <div className="flex-1 flex flex-col gap-2">
-                              <input 
-                                  type="file" 
-                                  ref={catFileRef} 
-                                  className="hidden" 
-                                  accept="image/*" 
-                                  onChange={(e) => handleFileUpload(e, 'category')}
-                              />
-                              <button 
-                                  type="button"
-                                  onClick={() => catFileRef.current?.click()}
-                                  className="flex-1 bg-black/30 border-dashed border-2 border-white/10 hover:border-indigo-500/50 rounded-xl flex flex-col items-center justify-center gap-1 transition-all"
-                              >
-                                  <Upload className="w-5 h-5 text-slate-400" />
-                                  <span className="text-[9px] font-bold text-slate-400 uppercase">Upload</span>
-                              </button>
-                              {categoryCustomIcon && (
-                                  <div className="flex items-center gap-2 px-2 py-1 bg-indigo-500/10 rounded-lg border border-indigo-500/20">
-                                      <img src={categoryCustomIcon} className="w-4 h-4 object-contain rounded" />
-                                      <span className="text-[9px] text-indigo-300 font-bold text-xs uppercase">Uploaded</span>
-                                      <button type="button" onClick={() => setCategoryCustomIcon(editingCategoryId ? null : undefined)}><X className="w-3 h-3 text-red-400" /></button>
-                                  </div>
+                      <div className="flex-1 space-y-2">
+                        <div
+                          className="grid max-h-32 grid-cols-5 gap-1.5 overflow-y-auto rounded-xl border border-border bg-surface p-2"
+                          style={{ scrollbarWidth: "none" }}
+                        >
+                          {ICON_LIST.map((icon) => (
+                            <button
+                              type="button"
+                              key={icon}
+                              onClick={() => {
+                                setCategoryIcon(icon);
+                                setCategoryCustomIcon(undefined);
+                              }}
+                              className={cn(
+                                "flex aspect-square items-center justify-center rounded-lg transition-all",
+                                categoryIcon === icon && !categoryCustomIcon
+                                  ? "bg-brand-blue text-white shadow-sm"
+                                  : "text-secondary-text hover:bg-surface-hover hover:text-brand-navy",
                               )}
+                            >
+                              <DynamicIcon name={icon} className="h-4 w-4" />
+                            </button>
+                          ))}
                         </div>
+                      </div>
+                      <div className="h-24 w-px bg-border" />
+                      <div className="flex flex-1 flex-col gap-2">
+                        <input
+                          type="file"
+                          ref={catFileRef}
+                          className="hidden"
+                          accept="image/*"
+                          onChange={(e) => handleFileUpload(e, "category")}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => catFileRef.current?.click()}
+                          className="flex flex-1 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border bg-surface text-secondary-text transition-colors hover:border-brand-blue/50 hover:text-brand-blue"
+                        >
+                          <Upload className="h-5 w-5" />
+                          <span className="text-[10px] font-bold uppercase tracking-wider">Upload</span>
+                        </button>
+                        {categoryCustomIcon && (
+                          <div className="flex items-center gap-2 rounded-lg border border-brand-orange/25 bg-brand-orange/10 px-2 py-1">
+                            <img src={categoryCustomIcon} alt="" className="h-4 w-4 rounded object-contain" />
+                            <span className="text-[10px] font-bold uppercase text-brand-orange">Uploaded</span>
+                            <button
+                              type="button"
+                              className="ml-auto"
+                              onClick={() => setCategoryCustomIcon(editingCategoryId ? null : undefined)}
+                            >
+                              <X className="h-3.5 w-3.5 text-destructive" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl h-11 border-none">
-                    {editingCategoryId ? <Edit2 className="w-4 h-4 mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-                    {editingCategoryId ? 'Update Category' : 'Create Category'}
+                  <Button
+                    type="submit"
+                    className="h-11 w-full rounded-xl bg-brand-navy font-semibold text-white hover:bg-brand-navy/90"
+                  >
+                    {editingCategoryId ? <Edit2 className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
+                    {editingCategoryId ? "Update Category" : "Create Category"}
                   </Button>
                 </form>
               </CardContent>
             </Card>
 
-            <Card className="bg-white/5 border border-white/10 shadow-none text-slate-200 rounded-2xl overflow-hidden">
-            <CardHeader className="pb-2 border-b border-white/10">
-              <CardTitle className="text-xl text-slate-100">Existing Categories</CardTitle>
-            </CardHeader>
+            <Card className="overflow-hidden rounded-2xl border border-border bg-white text-foreground shadow-[var(--shadow-card)]">
+              <CardHeader className="border-b border-border bg-surface/60 pb-3">
+                <CardTitle className="font-display text-lg font-bold text-brand-navy">
+                  Existing Categories
+                </CardTitle>
+              </CardHeader>
               <CardContent className="pt-4">
-                <div className="flex flex-col gap-2 max-h-48 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
-                  {categories.map(cat => (
-                    <div key={cat.id} className="flex justify-between items-center bg-black/30 px-4 py-3 rounded-xl border border-white/5 shadow-sm">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 flex items-center justify-center bg-indigo-500/10 rounded-lg text-indigo-400 font-bold shrink-0">
-                           {cat.customIcon ? (
-                               <img src={cat.customIcon} className="w-4 h-4 object-contain rounded" />
-                           ) : (
-                               <DynamicIcon name={cat.icon || 'folder'} className="w-4 h-4" />
-                           )}
+                <div className="flex max-h-52 flex-col gap-2 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
+                  {categories.map((cat) => (
+                    <div
+                      key={cat.id}
+                      className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-2.5"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-blue/20 bg-brand-blue/10 text-brand-blue">
+                          {cat.customIcon ? (
+                            <img src={cat.customIcon} alt="" className="h-4 w-4 rounded object-contain" />
+                          ) : (
+                            <DynamicIcon name={cat.icon || "folder"} className="h-4 w-4" />
+                          )}
                         </div>
-                        <span className="font-bold text-slate-200 text-sm truncate uppercase tracking-wider">{cat.name}</span>
+                        <span className="truncate text-sm font-bold text-brand-navy">
+                          {cat.name}
+                        </span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button 
+                        <button
+                          type="button"
                           onClick={() => startEditCategory(cat)}
-                          className="text-slate-400 hover:text-indigo-400 hover:bg-indigo-400/10 p-2 rounded-lg transition-colors"
+                          className="rounded-lg p-2 text-secondary-text transition-colors hover:bg-brand-blue/10 hover:text-brand-blue"
                         >
-                          <Edit2 className="w-4 h-4" />
+                          <Edit2 className="h-4 w-4" />
                         </button>
-                        <button 
+                        <button
+                          type="button"
                           onClick={() => handleDeleteCategory(cat.id)}
-                          className="text-red-400 hover:text-red-300 hover:bg-red-400/10 p-2 rounded-lg transition-colors"
+                          className="rounded-lg p-2 text-secondary-text transition-colors hover:bg-destructive/10 hover:text-destructive"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     </div>
@@ -422,51 +488,66 @@ function LinksAdminPage() {
           </div>
         </div>
 
-        <Card className="bg-white/5 border border-white/10 shadow-none text-slate-200 mt-2 rounded-2xl overflow-hidden">
-          <CardHeader className="border-b border-white/10 pb-4">
-            <CardTitle className="text-xl text-slate-100 uppercase tracking-widest text-xs font-bold opacity-70">Saved Directory</CardTitle>
+        <Card className="overflow-hidden rounded-2xl border border-border bg-white text-foreground shadow-[var(--shadow-card)]">
+          <CardHeader className="border-b border-border bg-surface/60 pb-4">
+            <CardTitle className="font-display text-xs font-bold uppercase tracking-widest text-brand-navy">
+              Saved Directory
+            </CardTitle>
           </CardHeader>
           <CardContent className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {links.map(link => {
-                const category = categories.find(c => c.id === link.categoryId);
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              {links.map((link) => {
+                const category = categories.find((c) => c.id === link.categoryId);
                 return (
-                  <div key={link.id} className="flex justify-between items-center bg-black/30 p-4 rounded-xl border border-white/5 group hover:bg-white/10 transition-all">
-                    <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-10 h-10 shrink-0 flex items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400">
+                  <div
+                    key={link.id}
+                    className="group flex items-center justify-between rounded-xl border border-border bg-surface p-4 transition-all hover:border-brand-blue/40 hover:bg-surface-hover"
+                  >
+                    <div className="flex min-w-0 items-center gap-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-white text-brand-blue">
                         {link.customIcon ? (
-                            <img src={link.customIcon} className="w-6 h-6 object-contain rounded" />
+                          <img src={link.customIcon} alt="" className="h-6 w-6 rounded object-contain" />
                         ) : (
-                            <DynamicIcon name={link.icon || 'globe'} className="w-5 h-5" />
+                          <DynamicIcon name={link.icon || "globe"} className="h-5 w-5" />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="font-bold text-slate-100 truncate text-sm uppercase tracking-tight">{link.title}</h4>
-                        <div className="text-[10px] text-slate-400 flex items-center gap-2 mt-0.5 truncate tracking-widest font-bold">
-                          <span className="text-indigo-400">{category ? category.name : 'Unknown'}</span>
+                        <h4 className="font-display truncate text-sm font-bold text-brand-navy">
+                          {link.title}
+                        </h4>
+                        <div className="mt-0.5 flex items-center gap-2 truncate text-[11px] font-medium text-secondary-text">
+                          <span className="font-semibold text-brand-orange">
+                            {category ? category.name : "Unknown"}
+                          </span>
                           <span className="shrink-0 opacity-50">•</span>
-                          <span className="truncate opacity-50 uppercase">{link.url}</span>
+                          <span className="font-mono truncate">{link.url}</span>
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button 
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
                         onClick={() => startEditLink(link)}
-                        className="text-slate-400 hover:text-indigo-400 hover:bg-indigo-400/10 p-2 rounded-lg transition-colors"
+                        className="rounded-lg p-2 text-secondary-text transition-colors hover:bg-brand-blue/10 hover:text-brand-blue"
                       >
-                        <Edit2 className="w-4 h-4" />
+                        <Edit2 className="h-4 w-4" />
                       </button>
-                      <button 
+                      <button
+                        type="button"
                         onClick={() => handleDeleteLink(link.id)}
-                        className="text-red-500 hover:text-red-400 hover:bg-red-400/10 p-2 rounded-lg transition-colors"
+                        className="rounded-lg p-2 text-secondary-text transition-colors hover:bg-destructive/10 hover:text-destructive"
                       >
-                        <Trash2 className="w-5 h-5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
                 );
               })}
-              {links.length === 0 && <p className="col-span-full text-center text-slate-500 py-8 italic font-medium">Clear as a summer sky. No links here yet.</p>}
+              {links.length === 0 && (
+                <p className="col-span-full py-8 text-center text-sm text-secondary-text">
+                  No links added yet.
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>

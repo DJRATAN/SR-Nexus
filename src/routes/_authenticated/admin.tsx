@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,53 +23,40 @@ export const Route = createFileRoute("/_authenticated/admin")({
 type EmailRow = { id: string; subject: string; sender: string | null; recipient: string | null; url: string | null; tags: string[]; status: string };
 type CardRow = { id: string; email_id: string; title: string; subtitle: string | null; icon: string | null; links: { label: string; url: string }[]; sort_order: number };
 
-import { usePc } from "@/contexts/PcContext";
-
 function AdminPage() {
-  const { activePc, setActivePc } = usePc();
   const { isAdmin, loading } = useAuth();
   if (loading) return <div className="p-8 text-muted-foreground">Loading…</div>;
   if (!isAdmin) return <Navigate to="/dashboard" />;
 
-
-
   return (
     <div className="apple-glass-theme">
-      <div className="apple-app-container" style={{ minHeight: 'calc(100vh - 64px)' }}>
-        <main className="apple-main-content w-full max-w-6xl mx-auto">
-          <div className="apple-details-card" style={{ padding: '24px' }}>
-            <header className="mb-6 border-b border-white/10 pb-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h1 className="text-3xl font-bold tracking-tight text-white mb-2">Admin Panel</h1>
-                  <p className="text-sm text-white/60">Manage your accounts, projects, and metadata.</p>
-                </div>
-                <div className="flex items-center bg-background/50 backdrop-blur-sm border border-border rounded-lg p-1 shadow-sm">
-                  <button
-                    onClick={() => setActivePc("PC1")}
-                    className={cn(
-                      "px-4 py-2 text-sm font-medium rounded-md transition-all",
-                      activePc === "PC1" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    PC1
-                  </button>
-                  <button
-                    onClick={() => setActivePc("PC2")}
-                    className={cn(
-                      "px-4 py-2 text-sm font-medium rounded-md transition-all",
-                      activePc === "PC2" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    PC2
-                  </button>
-                </div>
+      <div className="apple-app-container">
+        <main className="apple-main-content w-full">
+          <div className="apple-details-card">
+            <header className="mb-6 border-b border-border pb-4">
+              <div>
+                <h1 className="font-display mb-1 text-3xl font-extrabold tracking-tight text-brand-navy">
+                  Admin Panel
+                </h1>
+                <p className="text-sm text-secondary-text">
+                  Manage all accounts, projects, and metadata.
+                </p>
               </div>
             </header>
             <Tabs defaultValue="emails">
-              <TabsList className="bg-white/5 border border-white/10 mb-6 p-1 rounded-lg">
-                <TabsTrigger value="emails" className="data-[state=active]:bg-white/15 data-[state=active]:text-white text-white/60 rounded-md transition-all">Emails</TabsTrigger>
-                <TabsTrigger value="cards" className="data-[state=active]:bg-white/15 data-[state=active]:text-white text-white/60 rounded-md transition-all">Cards</TabsTrigger>
+              <TabsList className="mb-6 rounded-xl border border-border bg-surface p-1">
+                <TabsTrigger
+                  value="emails"
+                  className="rounded-lg text-secondary-text data-[state=active]:bg-brand-blue data-[state=active]:text-white"
+                >
+                  Emails
+                </TabsTrigger>
+                <TabsTrigger
+                  value="cards"
+                  className="rounded-lg text-secondary-text data-[state=active]:bg-brand-blue data-[state=active]:text-white"
+                >
+                  Cards
+                </TabsTrigger>
               </TabsList>
               <TabsContent value="emails"><EmailsAdmin /></TabsContent>
               <TabsContent value="cards"><CardsAdmin /></TabsContent>
@@ -83,7 +69,6 @@ function AdminPage() {
 }
 
 function EmailsAdmin() {
-  const { activePc } = usePc();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<EmailRow | null>(null);
@@ -92,15 +77,11 @@ function EmailsAdmin() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const q = useQuery({
-    queryKey: ["admin-emails", activePc],
+    queryKey: ["admin-emails"],
     queryFn: async () => {
       const { data, error } = await supabase.from("emails").select("*").order("created_at", { ascending: false });
       if (error) throw error;
-      const list = data as EmailRow[];
-      return list.filter(e => {
-         const isPc2 = Array.isArray(e.tags) && e.tags.includes("PC2");
-         return activePc === "PC2" ? isPc2 : !isPc2;
-      });
+      return data as EmailRow[];
     },
   });
 
@@ -111,7 +92,7 @@ function EmailsAdmin() {
         recipient: form.recipient.trim() || null,
         url: form.url.trim() || null,
         sender: null,
-        tags: activePc === "PC2" ? ["PC2"] : [],
+        tags: editing ? editing.tags : [],
         status: "active",
       };
       if (editing) {
@@ -208,35 +189,60 @@ function EmailsAdmin() {
           accept=".xlsx, .xls, .csv" 
           onChange={handleFileUpload} 
         />
-        <Button className="bg-white/10 text-white hover:bg-white/20 border border-white/10" onClick={() => fileInputRef.current?.click()}>
+        <Button
+          variant="outline"
+          className="border-border bg-white text-brand-navy hover:bg-surface-hover"
+          onClick={() => fileInputRef.current?.click()}
+        >
           <Upload className="mr-2 h-4 w-4" /> Import Excel
         </Button>
-        <Button className="bg-[var(--accent)] text-white hover:opacity-90 border-none shadow-lg" onClick={openNew}>
+        <Button
+          className="bg-brand-blue text-white hover:bg-primary-hover"
+          onClick={openNew}
+        >
           <Plus className="mr-2 h-4 w-4" /> New email
         </Button>
       </div>
-      <div className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden shadow-lg">
-        <table className="w-full text-sm">
-          <thead className="border-b border-white/10 text-left text-xs uppercase text-white/60 bg-white/5">
+      <div className="w-full overflow-x-auto rounded-xl border border-border bg-white shadow-sm">
+        <table className="w-full min-w-[520px] text-sm">
+          <thead className="border-b border-border bg-surface text-left text-xs font-semibold uppercase tracking-wider text-brand-navy">
             <tr>
               <th className="px-4 py-3">Title</th>
               <th className="px-4 py-3">Email</th>
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/10 text-white">
+          <tbody className="divide-y divide-border text-brand-navy">
             {(q.data ?? []).map((r) => (
-              <tr key={r.id} className="hover:bg-white/5 transition-colors">
-                <td className="px-4 py-4 font-medium">{r.subject}</td>
-                <td className="px-4 py-4 text-white/70">{r.recipient ?? "—"}</td>
-                <td className="px-4 py-4 text-right">
-                  <Button size="sm" variant="ghost" className="text-white/70 hover:text-white hover:bg-white/10" onClick={() => openEdit(r)}><Pencil className="h-4 w-4" /></Button>
-                  <Button size="sm" variant="ghost" className="text-white/70 hover:text-red-400 hover:bg-white/10" onClick={() => setDeletingId(r.id)}><Trash2 className="h-4 w-4" /></Button>
+              <tr key={r.id} className="transition-colors hover:bg-surface-hover">
+                <td className="px-4 py-3.5 font-medium">{r.subject}</td>
+                <td className="px-4 py-3.5 text-secondary-text">{r.recipient ?? "—"}</td>
+                <td className="px-4 py-3.5 text-right">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-secondary-text hover:bg-brand-blue/10 hover:text-brand-blue"
+                    onClick={() => openEdit(r)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-secondary-text hover:bg-destructive/10 hover:text-destructive"
+                    onClick={() => setDeletingId(r.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </td>
               </tr>
             ))}
             {(q.data ?? []).length === 0 && (
-              <tr><td colSpan={3} className="px-4 py-12 text-center text-white/50">No emails yet.</td></tr>
+              <tr>
+                <td colSpan={3} className="px-4 py-12 text-center text-secondary-text">
+                  No emails yet.
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
@@ -287,7 +293,6 @@ function EmailsAdmin() {
 }
 
 function CardsAdmin() {
-  const { activePc } = usePc();
   const qc = useQueryClient();
   const [emailId, setEmailId] = useState<string>("");
   const [open, setOpen] = useState(false);
@@ -296,15 +301,11 @@ function CardsAdmin() {
   const [form, setForm] = useState({ title: "", subtitle: "", icon: "", linksText: "" });
 
   const emailsQ = useQuery({
-    queryKey: ["admin-emails", activePc],
+    queryKey: ["admin-emails"],
     queryFn: async () => {
       const { data, error } = await supabase.from("emails").select("id, subject, tags").order("created_at", { ascending: false });
       if (error) throw error;
-      const list = data as { id: string; subject: string; tags: string[] }[];
-      return list.filter(e => {
-         const isPc2 = Array.isArray(e.tags) && e.tags.includes("PC2");
-         return activePc === "PC2" ? isPc2 : !isPc2;
-      });
+      return data as { id: string; subject: string; tags: string[] }[];
     },
   });
 
@@ -395,33 +396,56 @@ function CardsAdmin() {
       </div>
 
       {!emailId ? (
-        <div className="rounded-xl border border-dashed border-white/20 bg-white/5 backdrop-blur-sm p-12 text-center text-white/60 shadow-inner">
-          <Layers className="mx-auto mb-3 h-8 w-8 text-white/40" />
+        <div className="rounded-xl border border-dashed border-border bg-surface p-12 text-center text-secondary-text">
+          <Layers className="mx-auto mb-3 h-8 w-8 text-brand-blue/60" />
           Select an email above to manage its cards.
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {(cardsQ.data ?? []).map((c) => (
-            <div key={c.id} className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm p-5 hover:bg-white/10 transition-colors shadow-lg">
+            <div
+              key={c.id}
+              className="rounded-xl border border-border bg-white p-5 shadow-sm transition-all hover:border-brand-blue/40 hover:shadow-md"
+            >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-4">
-                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-white border border-white/10 text-xl shadow-sm">{c.icon ?? "✉️"}</div>
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-surface text-xl">
+                    {c.icon ?? "✉️"}
+                  </div>
                   <div>
-                    <div className="font-semibold text-white text-base">{c.title}</div>
-                    {c.subtitle && <div className="text-sm text-white/70 mt-0.5">{c.subtitle}</div>}
-                    <div className="mt-2 text-[0.7rem] font-medium text-white/60 bg-white/5 inline-block px-2 py-1 rounded-md border border-white/10">{(c.links ?? []).length} link(s)</div>
+                    <div className="font-display text-base font-bold text-brand-navy">{c.title}</div>
+                    {c.subtitle && (
+                      <div className="mt-0.5 text-sm text-secondary-text">{c.subtitle}</div>
+                    )}
+                    <div className="sr-num mt-2 inline-block rounded-md border border-brand-orange/25 bg-brand-orange/10 px-2 py-0.5 text-[11px] font-semibold text-brand-orange">
+                      {(c.links ?? []).length} link(s)
+                    </div>
                   </div>
                 </div>
-                <div className="flex gap-1 bg-white/5 rounded-lg border border-white/5">
-                  <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-white/70 hover:text-white hover:bg-white/10 rounded-lg" onClick={() => openEdit(c)}><Pencil className="h-4 w-4" /></Button>
-                  <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-white/70 hover:text-red-400 hover:bg-white/10 rounded-lg" onClick={() => setDeletingId(c.id)}><Trash2 className="h-4 w-4" /></Button>
+                <div className="flex gap-1 rounded-lg border border-border bg-surface p-0.5">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 w-8 rounded-md p-0 text-secondary-text hover:bg-brand-blue/10 hover:text-brand-blue"
+                    onClick={() => openEdit(c)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 w-8 rounded-md p-0 text-secondary-text hover:bg-destructive/10 hover:text-destructive"
+                    onClick={() => setDeletingId(c.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
               </div>
             </div>
           ))}
           {(cardsQ.data ?? []).length === 0 && (
-            <div className="col-span-full rounded-xl border border-dashed border-white/20 bg-white/5 p-12 text-center text-sm text-white/60 shadow-inner">
-              No cards yet. Click <b className="text-white">New card</b> to add one.
+            <div className="col-span-full rounded-xl border border-dashed border-border bg-surface p-12 text-center text-sm text-secondary-text">
+              No cards yet. Click <b className="text-brand-navy">New card</b> to add one.
             </div>
           )}
         </div>

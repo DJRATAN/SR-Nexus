@@ -5,7 +5,6 @@ import { Search, ExternalLink, Mail as MailIcon, Link as LinkIcon } from "lucide
 import { supabase } from "@/integrations/supabase/client";
 import gsap from "gsap";
 
-import { usePc } from "@/contexts/PcContext";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -47,40 +46,35 @@ function ProjectCard({ card }: { card: CardRow }) {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%', marginBottom: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '12px', borderRadius: '16px', color: 'var(--accent)', fontSize: '1.5rem', boxShadow: '0 8px 16px rgba(0,0,0,0.2)' }}>
-          {card.icon ? <span>{card.icon}</span> : <LinkIcon size={24} />}
+      <div className="mb-4 flex w-full items-start justify-between">
+        <div className="grid h-12 w-12 place-items-center rounded-xl border border-border bg-surface text-xl text-brand-navy">
+          {card.icon ? <span>{card.icon}</span> : <LinkIcon size={20} className="text-brand-blue" />}
         </div>
-        <a href="https://technoml.in/products" target="_blank" rel="noreferrer" style={{ background: 'rgba(139, 92, 246, 0.1)', border: '1px solid rgba(139, 92, 246, 0.2)', padding: '6px 12px', borderRadius: '12px', color: 'var(--accent)', fontSize: '0.8rem', textDecoration: 'none', transition: 'all 0.2s', fontWeight: 500 }}
-             onMouseEnter={(e) => {
-               e.currentTarget.style.background = 'rgba(139, 92, 246, 0.2)';
-               e.currentTarget.style.borderColor = 'rgba(139, 92, 246, 0.4)';
-             }}
-             onMouseLeave={(e) => {
-               e.currentTarget.style.background = 'rgba(139, 92, 246, 0.1)';
-               e.currentTarget.style.borderColor = 'rgba(139, 92, 246, 0.2)';
-             }}>
+        <a
+          href="https://technoml.in/products"
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-lg border border-brand-orange/25 bg-brand-orange/10 px-2.5 py-1 text-xs font-semibold text-brand-orange transition-colors hover:bg-brand-orange hover:text-white"
+        >
           Live Link
         </a>
       </div>
-      <h3 style={{ fontSize: '1.2rem', fontWeight: 600, marginBottom: '8px' }}>{card.title}</h3>
-      <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '16px' }}>{card.subtitle}</p>
-      
+      <h3 className="font-display mb-1.5 text-lg font-bold text-brand-navy">{card.title}</h3>
+      <p className="mb-4 text-sm leading-relaxed text-secondary-text">{card.subtitle}</p>
+
       {card.links?.length > 0 && (
-        <div style={{ marginTop: 'auto', width: '100%', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div className="mt-auto flex w-full flex-col gap-2">
           {card.links.map((l, i) => (
-             <a key={i} href={l.url} target="_blank" rel="noreferrer" style={{ background: 'rgba(139, 92, 246, 0.1)', border: '1px solid rgba(139, 92, 246, 0.2)', padding: '8px 12px', borderRadius: '12px', color: 'var(--accent)', fontSize: '0.85rem', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
-             onMouseEnter={(e) => {
-               e.currentTarget.style.background = 'rgba(139, 92, 246, 0.2)';
-               e.currentTarget.style.borderColor = 'rgba(139, 92, 246, 0.4)';
-             }}
-             onMouseLeave={(e) => {
-               e.currentTarget.style.background = 'rgba(139, 92, 246, 0.1)';
-               e.currentTarget.style.borderColor = 'rgba(139, 92, 246, 0.2)';
-             }}>
-                {l.label || l.url}
-                <ExternalLink size={14} />
-             </a>
+            <a
+              key={i}
+              href={l.url}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-between gap-2 rounded-lg border border-brand-blue/20 bg-brand-blue/5 px-3 py-2 text-xs font-semibold text-brand-blue transition-colors hover:border-brand-blue hover:bg-brand-blue hover:text-white"
+            >
+              <span className="truncate">{l.label || l.url}</span>
+              <ExternalLink size={13} className="shrink-0" />
+            </a>
           ))}
         </div>
       )}
@@ -89,7 +83,6 @@ function ProjectCard({ card }: { card: CardRow }) {
 }
 
 function Dashboard() {
-  const { activePc } = usePc();
   const { isAdmin } = useAuth();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -107,21 +100,14 @@ function Dashboard() {
   const filtered = useMemo(() => {
     const list = emailsQ.data ?? [];
 
-    // 1. Filter by PC context (PC2 has "PC2" tag, PC1 does not)
-    const pcFiltered = list.filter((e) => {
-      const isPc2 = Array.isArray(e.tags) && e.tags.includes("PC2");
-      return activePc === "PC2" ? isPc2 : !isPc2;
-    });
-
-    // 2. Filter by search query
-    if (!query.trim()) return pcFiltered;
+    if (!query.trim()) return list;
     const q = query.toLowerCase();
-    return pcFiltered.filter((e) =>
+    return list.filter((e) =>
       e.subject.toLowerCase().includes(q) ||
       (e.recipient ?? "").toLowerCase().includes(q) ||
       (e.cards ?? []).some((c) => c.title.toLowerCase().includes(q))
     );
-  }, [emailsQ.data, query, activePc]);
+  }, [emailsQ.data, query]);
 
   const activeId = selectedId ?? filtered[0]?.id ?? null;
 
@@ -171,66 +157,55 @@ function Dashboard() {
     <div className="apple-glass-theme">
       <div className="apple-app-container">
         
-        {/* Glassmorphism Sidebar */}
+        {/* Navy Sidebar */}
         <aside className="apple-sidebar">
-          <div style={{ padding: '24px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-            <h2 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'white', textShadow: '0 2px 10px rgba(255,255,255,0.1)' }}>Accounts</h2>
+          <div className="border-b border-white/10 px-5 py-5">
+            <h2 className="font-display text-lg font-bold tracking-tight text-white">Accounts</h2>
+            <p className="mt-0.5 text-xs text-white/60">All accounts</p>
           </div>
-          <div style={{ padding: '16px' }}>
-            <div style={{ position: 'relative' }}>
-              <Search style={{ position: 'absolute', left: '12px', top: '10px', color: 'rgba(255,255,255,0.4)' }} size={16} />
-              <input 
-                type="text" 
-                placeholder="Search..." 
-                style={{ width: '100%', padding: '8px 12px 8px 36px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none', transition: 'all 0.2s' }}
+          <div className="p-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-2.5 text-white/45" size={16} />
+              <input
+                type="text"
+                placeholder="Search accounts or cards..."
+                className="w-full rounded-xl border border-white/15 bg-white/10 py-2 pl-9 pr-3 text-sm text-white placeholder:text-white/45 outline-none transition-all focus:border-brand-blue focus:bg-white/15 focus:ring-2 focus:ring-brand-blue/35"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onFocus={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; }}
-                onBlur={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'; }}
               />
             </div>
           </div>
-          
-          <ul style={{ listStyle: 'none', padding: '0 12px', overflowY: 'auto', flex: 1 }}>
+
+          <ul className="flex-1 list-none overflow-y-auto px-3 pb-4">
             {emailsQ.isLoading ? (
-               <li style={{ color: 'rgba(255,255,255,0.4)', textAlign: 'center', padding: '20px' }}>Loading...</li>
+              <li className="py-6 text-center text-sm text-white/50">Loading…</li>
             ) : filtered.length === 0 ? (
-               <li style={{ color: 'rgba(255,255,255,0.4)', textAlign: 'center', padding: '20px' }}>No matches</li>
+              <li className="py-6 text-center text-sm text-white/50">No matches</li>
             ) : (
               filtered.map((e) => {
                 const active = activeId === e.id;
                 return (
-                  <li 
+                  <li
                     key={e.id}
-                    style={{ 
-                      padding: '12px 16px', margin: '4px 0', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s',
-                      background: active ? 'rgba(139, 92, 246, 0.2)' : 'transparent',
-                      color: active ? 'white' : 'rgba(255,255,255,0.6)',
-                      border: `1px solid ${active ? 'rgba(139, 92, 246, 0.3)' : 'transparent'}`
-                    }}
                     onClick={() => setSelectedId(e.id)}
-                    onMouseEnter={(ev) => { if (!active) ev.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}
-                    onMouseLeave={(ev) => { if (!active) ev.currentTarget.style.background = 'transparent'; }}
+                    className={`my-1 cursor-pointer rounded-xl border px-3.5 py-2.5 transition-all ${
+                      active
+                        ? "border-brand-blue/60 bg-brand-blue text-white shadow-sm"
+                        : "border-transparent text-white/75 hover:bg-white/10 hover:text-white"
+                    }`}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        minWidth: '20px',
-                        height: '20px',
-                        padding: '0 4px',
-                        borderRadius: '10px',
-                        background: active ? 'var(--accent)' : 'rgba(255,255,255,0.1)',
-                        color: active ? 'white' : 'currentColor',
-                        fontSize: '0.75rem',
-                        fontWeight: 'bold',
-                        flexShrink: 0
-                      }}>
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`sr-num flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
+                          active
+                            ? "bg-brand-orange text-white"
+                            : "bg-white/15 text-white/90"
+                        }`}
+                      >
                         {e.cards?.length || 0}
                       </div>
-                      <span style={{ fontWeight: active ? 600 : 400, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {e.subject || e.recipient || 'Unnamed Account'}
+                      <span className={`truncate text-sm ${active ? "font-semibold" : "font-normal"}`}>
+                        {e.subject || e.recipient || "Unnamed Account"}
                       </span>
                     </div>
                   </li>
@@ -244,24 +219,30 @@ function Dashboard() {
         <main className="apple-main-content">
           <div ref={detailsRef} className="apple-details-card">
             {!selected ? (
-              <div style={{ minHeight: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                <h1 style={{ fontSize: '1.2rem', color: 'rgba(255,255,255,0.5)', fontWeight: 400 }}>Select an email account from the sidebar to view projects.</h1>
+              <div className="flex min-h-[400px] items-center justify-center text-center">
+                <h1 className="font-display text-lg font-medium text-secondary-text">
+                  Select an email account from the sidebar to view projects.
+                </h1>
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
                   <div className="min-w-0">
-                    <div className="mb-2 inline-block rounded-lg border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
+                    <div className="mb-2 inline-block rounded-lg border border-brand-orange/25 bg-brand-orange/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-orange">
                       {selected.subject}
                     </div>
-                    <h2 className="font-display truncate text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Projects</h2>
-                    {selected.recipient && <p className="mt-1 truncate text-sm text-white/55">{selected.recipient}</p>}
+                    <h2 className="font-display truncate text-2xl font-extrabold tracking-tight text-brand-navy sm:text-3xl">
+                      Projects
+                    </h2>
+                    {selected.recipient && (
+                      <p className="mt-1 truncate text-sm text-secondary-text">{selected.recipient}</p>
+                    )}
                     {selected.url && (
                       <a
                         href={selected.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 inline-block truncate text-sm text-[var(--accent-glow)] underline underline-offset-4"
+                        className="mt-1 inline-block truncate text-sm font-medium text-brand-blue underline underline-offset-4 hover:text-primary-hover"
                       >
                         {selected.url}
                       </a>
@@ -280,20 +261,21 @@ function Dashboard() {
                   </div>
                   <div className="cmd-stat">
                     <div className="cmd-stat-value">{filtered.length}</div>
-                    <div className="cmd-stat-label">Accounts ({activePc})</div>
+                    <div className="cmd-stat-label">Accounts</div>
                   </div>
                 </div>
 
-
                 {cardsQ.isLoading ? (
-                  <div style={{ color: 'rgba(255,255,255,0.4)' }}>Loading cards...</div>
+                  <div className="py-8 text-sm text-secondary-text">Loading cards…</div>
                 ) : (
                   <div className="apple-projects-grid">
                     {displayedCards.map((card) => (
                       <ProjectCard key={card.id} card={card} />
                     ))}
                     {displayedCards.length === 0 && (
-                       <div style={{ color: 'rgba(255,255,255,0.4)', gridColumn: '1 / -1', padding: '40px 0' }}>No projects found for this account.</div>
+                      <div className="col-span-full rounded-xl border border-dashed border-border bg-surface py-12 text-center text-sm text-secondary-text">
+                        No projects found for this account.
+                      </div>
                     )}
                   </div>
                 )}
