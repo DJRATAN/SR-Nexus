@@ -20,18 +20,19 @@ export type Database = {
           email_id: string
           icon: string | null
           id: string
-          links: Json
+          links: NonNullable<Json>
           sort_order: number
           subtitle: string | null
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email_id: string
           icon?: string | null
           id?: string
-          links?: Json
+          links?: NonNullable<Json>
           sort_order?: number
           subtitle?: string | null
           title: string
@@ -42,7 +43,7 @@ export type Database = {
           email_id?: string
           icon?: string | null
           id?: string
-          links?: Json
+          links?: NonNullable<Json>
           sort_order?: number
           subtitle?: string | null
           title?: string
@@ -66,6 +67,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           custom_icon?: string | null
@@ -95,6 +97,7 @@ export type Database = {
           updated_at: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -131,6 +134,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           created_at?: string | null
@@ -166,6 +170,7 @@ export type Database = {
           email: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -187,6 +192,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
